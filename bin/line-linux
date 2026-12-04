@@ -132,10 +132,10 @@ cmd_install() {
   fi
   install_emoji
   sign_wine_dlls
-  install_line
   [[ ${NO_DESKTOP:-0} == 1 ]] || install_desktop_entry
   install_shadow_fix
   [[ ${NO_DESKTOP:-0} == 1 ]] || kwin_rule
+  install_line
   write_helper_state
   printf '\n'
   log "Installation complete"
@@ -172,12 +172,12 @@ cmd_update() {
   ensure_runner
   [[ -f "$PREFIX/system.reg" ]] || die "Wine prefix not found. Run: line-linux install"
   sign_wine_dlls
-  install_line
   install_desktop_entry
-  write_helper_state
   install_emoji
   install_shadow_fix
   kwin_rule
+  install_line
+  write_helper_state
   log "LINE update/reinstall complete"
 }
 

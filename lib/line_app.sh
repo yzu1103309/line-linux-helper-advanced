@@ -38,7 +38,7 @@ download_line_installer() {
   log "LINE installer downloaded from $host (sha256=$hash)"
 }
 
-install_line() {
+install_line() (
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   wine_env
 
@@ -57,7 +57,7 @@ install_line() {
 
   log "Starting the official LINE installer"
   info "LINE itself is installed/downloaded by LINE's own bootstrapper; this project does not bundle it."
-  run env WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wine" 'C:\LineInst.exe'
+  run env SteamAppId=line_linux WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wine" 'C:\LineInst.exe'
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then return 0; fi
 
@@ -69,7 +69,7 @@ install_line() {
   done
   [[ -n "$launcher" ]] || die "LINE installer exited but LineLauncher.exe was not found"
   log "LINE installation detected: $launcher"
-}
+)
 
 launch_line() {
   export SteamAppId=line_linux

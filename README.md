@@ -180,7 +180,7 @@ Noto Emoji Regular is included under its own license. Other host fonts come from
 
 The launcher uses `SteamAppId=line_linux` and `StartupWMClass=steam_app_line_linux`. KDE Plasma receives a dedicated window rule when KDE configuration tools are available; existing rules are retained. Other desktops use the standard desktop entry. Icon association on GNOME, XFCE and Cinnamon has not been verified. Restart the session if a rule or icon change does not appear immediately.
 
-On XWayland, with systemd user services and XCB development files available, installation and repair enable an event-driven shadow fix. Other environments and unavailable dependencies are skipped. Uninstall removes the service and the helper's KWin rule.
+On X11 and XWayland, with systemd user services and XCB development files available, installation and repair enable an event-driven shadow fix. Other environments and unavailable dependencies are skipped. Uninstall removes the service and the helper's KWin rule.
 
 New installations default to 125% scaling; interactive installation offers common percentages and a custom value. Existing DPI settings survive repair. Use `line-linux scale 150%`, `line-linux scale --status`, or `line-linux scale --reset`. Close LINE including its tray icon and restart it after changing DPI. Factors between 0.75 and 3 are accepted.
 

@@ -6,12 +6,19 @@ install_emoji() {
 }
 
 install_shadow_fix() {
-  [[ ${XDG_SESSION_TYPE:-} == wayland && -n ${DISPLAY:-} ]] || return 0
-  if ! command -v systemctl >/dev/null || ! systemctl --user show-environment >/dev/null 2>&1 || ! command -v pkg-config >/dev/null || ! pkg-config --exists xcb || ! command -v cc >/dev/null; then
-    warn "XWayland shadow fix skipped: user systemd, compiler or XCB headers unavailable."
+  if [[ -z ${DISPLAY:-} ]]; then
+    info "LINE shadow fix skipped: no X11 or XWayland DISPLAY."
     return 0
   fi
-  if [[ ${DRY_RUN:-0} == 1 ]]; then info "Would install XWayland shadow service"; return 0; fi
+  if ! command -v systemctl >/dev/null || ! systemctl --user show-environment >/dev/null 2>&1 || ! command -v pkg-config >/dev/null || ! pkg-config --exists xcb || ! command -v cc >/dev/null; then
+    warn "LINE shadow fix skipped: user systemd, compiler or XCB headers unavailable."
+    return 0
+  fi
+  if [[ ${DRY_RUN:-0} == 1 ]]; then info "Would install LINE shadow service"; return 0; fi
+  if systemctl --user is-enabled --quiet line-shadow-fix.service 2>/dev/null || systemctl --user is-active --quiet line-shadow-fix.service 2>/dev/null; then
+    info "Existing line-shadow-fix.service detected; keeping it instead of starting a second service."
+    return 0
+  fi
   local unitdir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user" binary="$APP_HOME/line-shadow-fix"
   mkdir -p "$unitdir"
   if ! cc -std=c11 -O2 -Wall -Wextra -Werror "$ROOT_DIR/src/line-shadow-fix.c" $(pkg-config --cflags --libs xcb) -o "$binary.new"; then
@@ -23,7 +30,7 @@ install_shadow_fix() {
   mv "$binary.new" "$binary"
   cat > "$unitdir/line-linux-shadow.service" <<UNIT
 [Unit]
-Description=LINE XWayland shadow fix
+Description=LINE X11 shadow fix
 PartOf=graphical-session.target
 After=graphical-session-pre.target
 ConditionEnvironment=DISPLAY
@@ -38,7 +45,11 @@ UNIT
   systemctl --user import-environment DISPLAY || true
   [[ -z ${XAUTHORITY:-} ]] || systemctl --user import-environment XAUTHORITY || true
   systemctl --user daemon-reload || true
-  systemctl --user enable --now line-linux-shadow.service || warn "Could not start shadow service"
+  if systemctl --user enable --now line-linux-shadow.service; then
+    log "LINE shadow service enabled and started"
+  else
+    warn "Could not start shadow service; check: systemctl --user status line-linux-shadow.service"
+  fi
 }
 
 kwin_rule() {
