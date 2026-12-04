@@ -2,11 +2,11 @@
 
 本專案 fork 自 [Namnarak/line-linux-helper](https://github.com/Namnarak/line-linux-helper)，並加入**進階功能**：
 
-- XWayland 陰影修復及 KDE Plasma 視窗整合
+- X11／XWayland 陰影修復及 KDE Plasma 視窗整合
 - 可調整的介面縮放及高解析度啟動圖示
 - 單色 Emoji 支援及更多執行環境相依套件
 
-[English](../README.md) · [ภาษาไทย（原始專案）](README.th.md)
+[English](../README.md)
 
 這是非官方社群工具，協助透過 Wine 在 Linux 上執行 **LINE 官方 Windows 版**。
 
@@ -32,6 +32,7 @@
 先複製或下載本 fork 並檢視原始碼，再執行：
 
 ```bash
+git clone https://github.com/yzu1103309/line-linux-helper-advanced.git
 cd line-linux-helper-advanced
 ./install.sh
 ```
@@ -68,7 +69,7 @@ LINE 來源: https://desktop.line-scdn.net/win/new/LineInst.exe
 
 Wine runner 固定版本並驗證雜湊。LINE 本身不由本專案託管或固定版本；官方 bootstrapper 會透過 LINE 的服務安裝當時提供的版本。
 
-安裝程式會以英文語系啟動，以減少安裝畫面出現缺字方框的情況。透過本工具啟動的 LINE 會使用使用者工作階段的原本語系；安裝程式結束前可能自行啟動 LINE。
+安裝程式會以英文語系啟動，以減少安裝畫面出現缺字方框的情況；部分控制項仍可能顯示異常。透過本工具啟動的 LINE 會使用使用者工作階段的原本語系；安裝程式結束前可能自行啟動 LINE。
 
 ## 指令
 
@@ -87,26 +88,52 @@ line-linux version
 
 使用 `./install.sh --dry-run` 預覽操作；使用 `./install.sh --prefix "$HOME/.line-test"` 指定 prefix。預設路徑為 `~/.local/share/line-linux-helper/prefix`。
 
-## 桌面整合及縮放
+## 進階功能
 
-啟動器設定 `SteamAppId=line_linux` 和 `StartupWMClass=steam_app_line_linux`，並提供高解析度圖示。KDE Plasma 在具備 KDE 設定工具時會加入專用視窗規則，保留其他既有規則。在 KDE X11 上，事件驅動服務也會為 LINE 視窗設定 `_KDE_NET_WM_DESKTOP_FILE`，協助工作列匹配 desktop entry。其他桌面使用標準 desktop entry；GNOME、XFCE 和 Cinnamon 的圖示匹配尚未驗證。如果圖示或規則未立即生效，請重新登入。
+### 陰影修復
 
-在 X11 和 XWayland 工作階段中，若 systemd user service 及 XCB 開發檔可用，安裝與修復流程會啟用事件驅動的陰影修復。其他環境或缺少必要工具時會略過。卸載會移除服務及專案的 KWin 規則。
+LINE 使用獨立的透明邊緣視窗繪製陰影。在 X11 和 XWayland 下，陰影可能殘留在其他視窗上方。本工具編譯事件驅動的 XCB 服務，將符合條件的陰影視窗設為透明，保留視窗邊緣縮放功能；不使用定時 polling，也不修改 LINE 執行檔。
 
-新安裝預設縮放為 125%；每次互動式安裝都可重新選擇常見倍率或自訂值，預設選項為 125%。非互動式重新安裝及 repair 會保留既有 DPI 設定：
+安裝或 repair 時，若有圖形工作階段的 `DISPLAY`、systemd user manager、C 編譯器與 XCB 開發檔，就會啟用服務；條件不足時會提示或略過。可用以下指令檢查：
+
+```bash
+systemctl --user status line-linux-shadow.service
+journalctl --user -u line-linux-shadow.service -b
+```
+
+此功能已在 KDE Plasma 6 的 X11 和 XWayland 測試；其他視窗管理員和 compositor 的行為可能不同。工具會辨識並停用已知的舊版獨立陰影服務，再啟用整合版；無法辨識的同名服務則會保留。
+
+### 桌面啟動器及視窗圖示
+
+啟動器安裝高解析度圖示，並設定 `SteamAppId=line_linux`，讓 Proton 使用 `steam_app_line_linux` 識別 LINE 視窗；desktop entry 使用相同的 `StartupWMClass`。可從應用程式選單或 `line-linux launch` 啟動 LINE。
+
+在 KDE Plasma 上，工具會加入專用 KWin 規則，將符合條件的 LINE 視窗對應到 `line-linux-helper.desktop`，保留其他視窗規則。在 KDE X11 上，相同的事件驅動服務還會為符合條件的視窗設定 `_KDE_NET_WM_DESKTOP_FILE`，協助 Plasma 工作列匹配。如果規則或圖示未立即生效，請完全關閉並重啟 LINE；必要時重新登入。
+
+GNOME、XFCE 和 Cinnamon 使用標準 desktop entry；其工作列及視窗圖示行為尚未驗證。KDE X11 專用屬性不會套用到其他桌面。
+
+### 介面縮放
+
+互動式安裝和 `line-linux scale` 提供 100%、**125%（建議）**、150%、175%、200% 及自訂倍率，可用上下方向鍵選擇並按 Enter 確認。工具在 LINE prefix 設定 Wine 的 `LogPixels`，以 `96 × 倍率` 四捨五入計算 DPI；允許範圍為 75%–300%。
 
 ```bash
 line-linux scale           # 互動式選單
-line-linux scale 150%      # 設定縮放
-line-linux scale --status  # 查詢
-line-linux scale --reset   # 恢復 100%
+line-linux scale 150%      # 直接設定倍率
+line-linux scale 1.25      # 相當於 125%
+line-linux scale --status  # 查詢目前 DPI 與倍率
+line-linux scale --reset   # 恢復 100%（96 DPI）
 ```
 
-可用倍率為 0.75 至 3。修改後請完全關閉 LINE（包含系統匣），再重新啟動。
+修改後請完全關閉 LINE（包含系統匣），再重新啟動。每次互動式重新安裝都會顯示選單，預設選取 125%；非互動式重新安裝及 repair 會保留既有 DPI 設定。
 
-專案附帶的 Noto Emoji Regular 靜態字型只會安裝到 LINE 專用 prefix，採 SIL Open Font License，見 [OFL.txt](../assets/fonts/OFL.txt)。這是 Google Fonts 下載的固定快照，不會自動取得最新版。Emoji 為單色，實際顯示取決於 Wine 和 LINE。工具不會為 Emoji 加入額外字型替代或 FontLink 設定。
+### Emoji 和字型顯示
 
-原有字型設定還包括發行版提供的 Noto Sans／Thai、Winetricks CJK 備援、RGB 次像素平滑（gamma 1400），以及缺少 Windows 介面字型時的備援映射。可用 `line-linux repair --fonts` 重新套用設定。
+工具會將隨附的 **Noto Emoji Regular 靜態字型**複製到 LINE 專用 Wine prefix。Emoji 為單色，實際顯示和覆蓋範圍取決於 Wine 和 LINE。這是固定快照，不會自動下載最新版；字型採 SIL Open Font License，見 [OFL.txt](../assets/fonts/OFL.txt)。工具不會為 Emoji 加入額外的字型替代或 FontLink 設定。
+
+原有字型設定包括透過 Winetricks 安裝 CJK 備援、使用可用的 Noto 和 Liberation 系統字型、RGB 字型平滑（gamma 1400），以及缺少 Windows 介面字型時的備援映射。可執行 `line-linux repair --fonts` 重新套用；顯示效果可能因 Wine 版本及桌面環境而異。
+
+### 執行環境相依套件
+
+Debian／Ubuntu 的自動套件安裝會啟用 i386，並要求安裝 32 位元 libc、FreeType、Fontconfig 及套件管理器所需的相依項目。Arch 需要啟用 multilib。各發行版版本的套件名稱及可用性可能不同，可用 `--no-packages` 自行管理相依套件。
 
 ## 專案範圍與安全性
 
