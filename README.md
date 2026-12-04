@@ -1,6 +1,6 @@
 # line-linux-helper-advanced
 
-Forked from [Namnarak/line-linux-helper](https://github.com/Namnarak/line-linux-helper), with advanced features:
+Forked from [Namnarak/line-linux-helper](https://github.com/Namnarak/line-linux-helper), with **advanced features**:
 
 - XWayland shadow fix and KDE Plasma window integration
 - Configurable UI scaling and a high-resolution launcher icon
