@@ -15,10 +15,6 @@ install_shadow_fix() {
     return 0
   fi
   if [[ ${DRY_RUN:-0} == 1 ]]; then info "Would install LINE shadow service"; return 0; fi
-  if systemctl --user is-enabled --quiet line-shadow-fix.service 2>/dev/null || systemctl --user is-active --quiet line-shadow-fix.service 2>/dev/null; then
-    info "Existing line-shadow-fix.service detected; keeping it instead of starting a second service."
-    return 0
-  fi
   local unitdir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user" binary="$APP_HOME/line-shadow-fix"
   mkdir -p "$unitdir"
   if ! cc -std=c11 -O2 -Wall -Wextra -Werror "$ROOT_DIR/src/line-shadow-fix.c" $(pkg-config --cflags --libs xcb) -o "$binary.new"; then
@@ -26,11 +22,25 @@ install_shadow_fix() {
     rm -f "$binary.new"
     return 0
   fi
+  if systemctl --user is-enabled --quiet line-shadow-fix.service 2>/dev/null || systemctl --user is-active --quiet line-shadow-fix.service 2>/dev/null; then
+    if [[ -f "$unitdir/line-shadow-fix.service" ]] && grep -Fxq 'ExecStart=%h/.local/bin/line-shadow-fix' "$unitdir/line-shadow-fix.service"; then
+      if ! systemctl --user disable --now line-shadow-fix.service; then
+        warn "Could not stop the previous shadow service; leaving it unchanged."
+        rm -f "$binary.new"
+        return 0
+      fi
+      info "Disabled the previous shadow service; replacing it with the integrated service."
+    else
+      warn "An unrecognized line-shadow-fix.service is active or enabled; skipping the integrated service to avoid a conflict."
+      rm -f "$binary.new"
+      return 0
+    fi
+  fi
   systemctl --user stop line-linux-shadow.service >/dev/null 2>&1 || true
   mv "$binary.new" "$binary"
   cat > "$unitdir/line-linux-shadow.service" <<UNIT
 [Unit]
-Description=LINE X11 shadow fix
+Description=LINE X11 shadow and desktop integration
 PartOf=graphical-session.target
 After=graphical-session-pre.target
 ConditionEnvironment=DISPLAY
@@ -44,6 +54,8 @@ WantedBy=graphical-session.target
 UNIT
   systemctl --user import-environment DISPLAY || true
   [[ -z ${XAUTHORITY:-} ]] || systemctl --user import-environment XAUTHORITY || true
+  [[ -z ${XDG_SESSION_TYPE:-} ]] || systemctl --user import-environment XDG_SESSION_TYPE || true
+  [[ -z ${XDG_CURRENT_DESKTOP:-} ]] || systemctl --user import-environment XDG_CURRENT_DESKTOP || true
   systemctl --user daemon-reload || true
   if systemctl --user enable --now line-linux-shadow.service; then
     log "LINE shadow service enabled and started"

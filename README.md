@@ -178,7 +178,7 @@ Noto Emoji Regular is included under its own license. Other host fonts come from
 
 ## Desktop integration and scaling
 
-The launcher uses `SteamAppId=line_linux` and `StartupWMClass=steam_app_line_linux`. KDE Plasma receives a dedicated window rule when KDE configuration tools are available; existing rules are retained. Other desktops use the standard desktop entry. Icon association on GNOME, XFCE and Cinnamon has not been verified. Restart the session if a rule or icon change does not appear immediately.
+The launcher uses `SteamAppId=line_linux` and `StartupWMClass=steam_app_line_linux`. KDE Plasma receives a dedicated window rule when KDE configuration tools are available; existing rules are retained. On KDE X11, the event-driven service also sets `_KDE_NET_WM_DESKTOP_FILE` on LINE windows so the task manager can match their desktop entry. Other desktops use the standard desktop entry. Icon association on GNOME, XFCE and Cinnamon has not been verified. Restart the session if a rule or icon change does not appear immediately.
 
 On X11 and XWayland, with systemd user services and XCB development files available, installation and repair enable an event-driven shadow fix. Other environments and unavailable dependencies are skipped. Uninstall removes the service and the helper's KWin rule.
 

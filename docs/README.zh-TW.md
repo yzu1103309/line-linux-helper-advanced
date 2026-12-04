@@ -87,7 +87,7 @@ line-linux version
 
 ## 桌面整合及縮放
 
-啟動器設定 `SteamAppId=line_linux` 和 `StartupWMClass=steam_app_line_linux`，並提供高解析度圖示。KDE Plasma 在具備 KDE 設定工具時會加入專用視窗規則，保留其他既有規則。其他桌面使用標準 desktop entry；GNOME、XFCE 和 Cinnamon 的圖示匹配尚未驗證。如果圖示或規則未立即生效，請重新登入。
+啟動器設定 `SteamAppId=line_linux` 和 `StartupWMClass=steam_app_line_linux`，並提供高解析度圖示。KDE Plasma 在具備 KDE 設定工具時會加入專用視窗規則，保留其他既有規則。在 KDE X11 上，事件驅動服務也會為 LINE 視窗設定 `_KDE_NET_WM_DESKTOP_FILE`，協助工作列匹配 desktop entry。其他桌面使用標準 desktop entry；GNOME、XFCE 和 Cinnamon 的圖示匹配尚未驗證。如果圖示或規則未立即生效，請重新登入。
 
 在 X11 和 XWayland 工作階段中，若 systemd user service 及 XCB 開發檔可用，安裝與修復流程會啟用事件驅動的陰影修復。其他環境或缺少必要工具時會略過。卸載會移除服務及專案的 KWin 規則。
 
