@@ -68,6 +68,8 @@ LINE 來源: https://desktop.line-scdn.net/win/new/LineInst.exe
 
 Wine runner 固定版本並驗證雜湊。LINE 本身不由本專案託管或固定版本；官方 bootstrapper 會透過 LINE 的服務安裝當時提供的版本。
 
+安裝程式會以英文語系啟動，以減少安裝畫面出現缺字方框的情況。透過本工具啟動的 LINE 會使用使用者工作階段的原本語系；安裝程式結束前可能自行啟動 LINE。
+
 ## 指令
 
 ```text

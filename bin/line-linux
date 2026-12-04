@@ -102,6 +102,54 @@ check_base_commands() {
   done
 }
 
+choose_scale() {
+  local -a labels=('100%' '125% (recommended)' '150%' '175%' '200%' 'Custom')
+  local -a values=('100%' '125%' '150%' '175%' '200%')
+  local selected=1 key seq i choice
+
+  if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
+    printf 'UI scale (use arrow keys and Enter):\n'
+    while :; do
+      for i in "${!labels[@]}"; do
+        if (( i == selected )); then
+          printf '  > %s\033[K\n' "${labels[i]}"
+        else
+          printf '    %s\033[K\n' "${labels[i]}"
+        fi
+      done
+      if ! IFS= read -rsn1 key; then return 1; fi
+      if [[ -z "$key" ]]; then break; fi
+      if [[ "$key" == $'\e' ]]; then
+        seq=''
+        IFS= read -rsn1 -t 0.1 seq || true
+        if [[ "$seq" == '[' || "$seq" == O ]]; then
+          IFS= read -rsn1 -t 0.1 seq || true
+          case "$seq" in
+            A) (( selected = (selected + 5) % 6 )) || true ;;
+            B) (( selected = (selected + 1) % 6 )) || true ;;
+          esac
+        fi
+      fi
+      printf '\033[6A'
+    done
+  else
+    printf 'UI scale: 1) 100%%  2) 125%% (recommended)  3) 150%%  4) 175%%  5) 200%%  6) Custom: '
+    IFS= read -r choice || return 1
+    case "$choice" in
+      1|2|3|4|5|6) selected=$((choice - 1)) ;;
+      '') selected=1 ;;
+      *) die 'Invalid scale selection' ;;
+    esac
+  fi
+
+  if (( selected == 5 )); then
+    printf 'Enter scale (e.g. 1.25 or 125%%): '
+    IFS= read -r scale_value || return 1
+  else
+    scale_value=${values[selected]}
+  fi
+}
+
 cmd_install() {
   is_x86_64 || die "Only x86_64 Linux is currently supported by this compatibility profile"
   show_disclaimer
@@ -116,13 +164,7 @@ cmd_install() {
   ensure_prefix
   apply_font_profile
   if [[ ${DRY_RUN:-0} != 1 && -t 0 && ! -f "$PREFIX/.line-linux-scale-selected" ]]; then
-    printf 'UI scale: 1) 100%%  2) 125%% (default)  3) 150%%  4) 175%%  5) 200%%  6) custom: '
-    read -r scale_choice
-    case "$scale_choice" in
-      1) scale_value=100% ;; 2|'') scale_value=125% ;; 3) scale_value=150% ;; 4) scale_value=175% ;; 5) scale_value=200% ;;
-      6) printf 'Enter scale (e.g. 1.25 or 125%%): '; read -r scale_value ;;
-      *) die 'Invalid scale selection' ;;
-    esac
+    choose_scale || die 'Could not read scale selection'
     LINE_WINEPREFIX="$PREFIX" LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine" bash "$BIN_DIR/fix-scale.sh" "$scale_value"
     touch "$PREFIX/.line-linux-scale-selected"
   fi

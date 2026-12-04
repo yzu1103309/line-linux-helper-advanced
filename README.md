@@ -118,6 +118,8 @@ LINE source: https://desktop.line-scdn.net/win/new/LineInst.exe
 
 LINE itself is **not pinned or hosted by this repository**. `LineInst.exe` is a small official bootstrapper, so LINE's own infrastructure decides which current LINE build is installed.
 
+The installer is launched with an English locale to reduce missing glyphs in its setup screen. LINE launched by the helper uses the user's normal session locale; the installer may start LINE itself before it exits.
+
 ## Commands
 
 ```text

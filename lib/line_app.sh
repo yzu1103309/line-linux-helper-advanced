@@ -44,7 +44,7 @@ install_line() (
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then
     download_line_installer
-    info "Would run the official LINE installer inside: $PREFIX"
+    info "Would run the official LINE installer with an English locale inside: $PREFIX"
     return 0
   fi
 
@@ -56,8 +56,10 @@ install_line() (
   run cp -f "$installer" "$PREFIX/drive_c/LineInst.exe"
 
   log "Starting the official LINE installer"
+  info "Using an English locale for the installer to avoid missing CJK glyphs."
   info "LINE itself is installed/downloaded by LINE's own bootstrapper; this project does not bundle it."
-  run env SteamAppId=line_linux WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wine" 'C:\LineInst.exe'
+  run env LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=en_US SteamAppId=line_linux \
+    WINEPREFIX="$PREFIX" WINEARCH=win64 WINEDEBUG=-all "$RUNNER_BIN/wine" 'C:\LineInst.exe'
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then return 0; fi
 
