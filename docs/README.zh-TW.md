@@ -1,6 +1,6 @@
 # line-linux-helper-advanced
 
-本專案 fork 自 [Namnarak/line-linux-helper](https://github.com/Namnarak/line-linux-helper)，並加入進階功能：
+本專案 fork 自 [Namnarak/line-linux-helper](https://github.com/Namnarak/line-linux-helper)，並加入**進階功能**：
 
 - XWayland 陰影修復及 KDE Plasma 視窗整合
 - 可調整的介面縮放及高解析度啟動圖示
