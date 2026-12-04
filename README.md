@@ -184,7 +184,7 @@ The launcher uses `SteamAppId=line_linux` and `StartupWMClass=steam_app_line_lin
 
 On X11 and XWayland, with systemd user services and XCB development files available, installation and repair enable an event-driven shadow fix. Other environments and unavailable dependencies are skipped. Uninstall removes the service and the helper's KWin rule.
 
-New installations default to 125% scaling; interactive installation offers common percentages and a custom value. Existing DPI settings survive repair. Use `line-linux scale 150%`, `line-linux scale --status`, or `line-linux scale --reset`. Close LINE including its tray icon and restart it after changing DPI. Factors between 0.75 and 3 are accepted.
+New installations default to 125% scaling; each interactive installation offers common percentages and a custom value, with 125% selected by default. Non-interactive reinstalls and repair retain existing DPI settings. Use `line-linux scale` for the interactive menu, `line-linux scale 150%` to set a value directly, `line-linux scale --status` to inspect it, or `line-linux scale --reset` to restore 100%. Close LINE including its tray icon and restart it after changing DPI. Factors between 0.75 and 3 are accepted.
 
 The supplied static Noto Emoji Regular font is installed only in the isolated prefix under the SIL Open Font License (see `assets/fonts/OFL.txt`). This is a fixed snapshot of the Google Fonts download, not an automatic latest-version feed. Update and verify the snapshot when maintaining the project. Emoji are monochrome; rendering depends on Wine and LINE. No emoji-specific replacements or FontLink entries are added.
 

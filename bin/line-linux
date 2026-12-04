@@ -105,14 +105,16 @@ check_base_commands() {
 choose_scale() {
   local -a labels=('100%' '125% (recommended)' '150%' '175%' '200%' 'Custom')
   local -a values=('100%' '125%' '150%' '175%' '200%')
-  local selected=1 key seq i choice
+  local selected=1 key seq i choice arrow='>' highlight='' reset=''
 
   if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
+    if [[ ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} =~ [Uu][Tt][Ff]-?8 ]]; then arrow='➜'; fi
+    if [[ -z ${NO_COLOR:-} ]]; then highlight=$C_GREEN; reset=$C_RESET; fi
     printf 'UI scale (use arrow keys and Enter):\n'
     while :; do
       for i in "${!labels[@]}"; do
         if (( i == selected )); then
-          printf '  > %s\033[K\n' "${labels[i]}"
+          printf '  %s%s %s%s\033[K\n' "$highlight" "$arrow" "${labels[i]}" "$reset"
         else
           printf '    %s\033[K\n' "${labels[i]}"
         fi
@@ -163,7 +165,7 @@ cmd_install() {
   [[ -f "$PREFIX/system.reg" ]] || new_prefix=1
   ensure_prefix
   apply_font_profile
-  if [[ ${DRY_RUN:-0} != 1 && -t 0 && ! -f "$PREFIX/.line-linux-scale-selected" ]]; then
+  if [[ ${DRY_RUN:-0} != 1 && -t 0 ]]; then
     choose_scale || die 'Could not read scale selection'
     LINE_WINEPREFIX="$PREFIX" LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine" bash "$BIN_DIR/fix-scale.sh" "$scale_value"
     touch "$PREFIX/.line-linux-scale-selected"
@@ -251,6 +253,10 @@ shift || true
 if [[ "$COMMAND" == scale ]]; then
   export LINE_HELPER_DATA_DIR="$APP_HOME" LINE_WINEPREFIX="$PREFIX"
   export LINE_WINE_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin/wine"
+  if [[ $# == 0 && -t 0 ]]; then
+    choose_scale || die 'Could not read scale selection'
+    set -- "$scale_value"
+  fi
   exec bash "$BIN_DIR/fix-scale.sh" "$@"
 fi
 DRY_RUN=0

@@ -57,7 +57,7 @@ show_scale() {
 }
 if [[ "$arg" == --status ]]; then
     result=$(wine_reg query "$KEY" /v LogPixels) || die 'Cannot query LogPixels (missing value or registry error).'
-    raw=$(printf '%s\n' "$result" | awk '$1=="LogPixels" && $2=="REG_DWORD" {print $3; exit}')
+    raw=$(printf '%s\n' "$result" | tr -d '\r' | awk '$1=="LogPixels" && $2=="REG_DWORD" {print $3; exit}')
     [[ "$raw" =~ ^0[xX][0-9a-fA-F]+$ ]] || die 'Unexpected LogPixels registry output.'
     show_scale "$((raw))"
     exit 0

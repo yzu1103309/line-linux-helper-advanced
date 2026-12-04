@@ -93,9 +93,10 @@ line-linux version
 
 在 X11 和 XWayland 工作階段中，若 systemd user service 及 XCB 開發檔可用，安裝與修復流程會啟用事件驅動的陰影修復。其他環境或缺少必要工具時會略過。卸載會移除服務及專案的 KWin 規則。
 
-新安裝預設縮放為 125%；互動式安裝提供常見倍率及自訂值。repair 會保留既有 DPI 設定：
+新安裝預設縮放為 125%；每次互動式安裝都可重新選擇常見倍率或自訂值，預設選項為 125%。非互動式重新安裝及 repair 會保留既有 DPI 設定：
 
 ```bash
+line-linux scale           # 互動式選單
 line-linux scale 150%      # 設定縮放
 line-linux scale --status  # 查詢
 line-linux scale --reset   # 恢復 100%
