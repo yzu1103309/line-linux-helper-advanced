@@ -1,0 +1,131 @@
+# line-linux-helper-advanced
+
+本專案 fork 自 [Namnarak/line-linux-helper](https://github.com/Namnarak/line-linux-helper)，並加入進階功能：
+
+- XWayland 陰影修復及 KDE Plasma 視窗整合
+- 可調整的介面縮放及高解析度啟動圖示
+- 單色 Emoji 支援及更多執行環境相依套件
+
+[English](../README.md) · [ภาษาไทย（原始專案）](README.th.md)
+
+這是非官方社群工具，協助透過 Wine 在 Linux 上執行 **LINE 官方 Windows 版**。
+
+> [!IMPORTANT]
+> 本專案不是官方 LINE 安裝程式，也未獲 LY Corporation 或 LINE 的關聯、背書或支援。專案不封裝 LINE 執行檔，不會解碼、反編譯、逆向工程、修補、鏡像或重新散布 LINE。安裝時會直接從 LINE 官方 CDN 下載 Windows 安裝程式，並由 LINE 自行安裝或更新。
+
+## 用途
+
+部分新版 LINE Desktop 會因 Wine 系統 DLL 沒有簽章而顯示安全性驗證錯誤。本工具在 LINE 專用的隔離 Wine prefix 中自動執行社群相容性處理：
+
+1. 偵測 Linux 發行版及套件管理工具。
+2. 下載固定版本的 Kron4ek Wine Proton runner，並驗證 SHA-256。
+3. 建立 LINE 專用 64 位元 Wine prefix。
+4. 安裝字型備援並設定字型顯示。
+5. 在本機產生自簽相容性憑證，為 prefix 中的 Wine DLL 加上 Authenticode 簽章。
+6. 從 LINE 官方 CDN 下載並執行 LINE 安裝程式。
+7. 建立桌面啟動器，並提供修復及診斷指令。
+
+此憑證是**自簽憑證，並非由 Microsoft 核發**。使用前請閱讀 [SECURITY.md](../SECURITY.md)。
+
+## 快速開始
+
+先複製或下載本 fork 並檢視原始碼，再執行：
+
+```bash
+cd line-linux-helper-advanced
+./install.sh
+```
+
+原始專案的 bootstrap 會安裝原始專案，而非本 fork。
+
+```bash
+line-linux launch
+line-linux doctor
+line-linux status           # doctor 的別名
+line-linux repair
+line-linux repair --fonts   # 只修復字型設定
+line-linux update
+line-linux uninstall        # 移除工具，保留 LINE prefix 和資料
+```
+
+## 支援的發行版
+
+自動安裝相依套件的流程涵蓋 Arch、Debian／Ubuntu、Fedora 和 openSUSE 系列；其他 x86_64 發行版可自行安裝相依套件後使用 `--no-packages`。各發行版的套件名稱及可用性可能隨版本不同。
+
+Arch 需要啟用 multilib。Debian／Ubuntu 的自動安裝會啟用 i386 架構並安裝 32 位元執行環境、FreeType 和 Fontconfig。不可變／OSTree 系統會略過自動套件安裝，請使用發行版支援的方法安裝相依套件。NixOS、Alpine／musl 和非 x86_64 系統目前不在支援範圍內。
+
+```bash
+./install.sh --no-packages
+```
+
+## 相容性設定
+
+```text
+Runner: Kron4ek Wine Proton 11.0-1 (amd64)
+SHA256: 270dcbc3fdea9a19f1b60caed99fd8040639fb4626c69d424d0efdb12eb67b9f
+LINE 來源: https://desktop.line-scdn.net/win/new/LineInst.exe
+```
+
+Wine runner 固定版本並驗證雜湊。LINE 本身不由本專案託管或固定版本；官方 bootstrapper 會透過 LINE 的服務安裝當時提供的版本。
+
+## 指令
+
+```text
+line-linux install [--dry-run] [--no-packages] [--no-desktop] [--prefix PATH]
+line-linux launch [--prefix PATH]
+line-linux update [--prefix PATH]
+line-linux repair [--fonts] [--no-packages] [--prefix PATH]
+line-linux doctor [--prefix PATH]
+line-linux status [--prefix PATH]
+line-linux scale [FACTOR|PERCENT|--status|--reset]
+line-linux uninstall [--yes]
+line-linux disclaimer
+line-linux version
+```
+
+使用 `./install.sh --dry-run` 預覽操作；使用 `./install.sh --prefix "$HOME/.line-test"` 指定 prefix。預設路徑為 `~/.local/share/line-linux-helper/prefix`。
+
+## 桌面整合及縮放
+
+啟動器設定 `SteamAppId=line_linux` 和 `StartupWMClass=steam_app_line_linux`，並提供高解析度圖示。KDE Plasma 在具備 KDE 設定工具時會加入專用視窗規則，保留其他既有規則。其他桌面使用標準 desktop entry；GNOME、XFCE 和 Cinnamon 的圖示匹配尚未驗證。如果圖示或規則未立即生效，請重新登入。
+
+在 XWayland 工作階段中，若 systemd user service 及 XCB 開發檔可用，安裝與修復流程會啟用事件驅動的陰影修復。其他環境或缺少必要工具時會略過。卸載會移除服務及專案的 KWin 規則。
+
+新安裝預設縮放為 125%；互動式安裝提供常見倍率及自訂值。repair 會保留既有 DPI 設定：
+
+```bash
+line-linux scale 150%      # 設定縮放
+line-linux scale --status  # 查詢
+line-linux scale --reset   # 恢復 100%
+```
+
+可用倍率為 0.75 至 3。修改後請完全關閉 LINE（包含系統匣），再重新啟動。
+
+專案附帶的 Noto Emoji Regular 靜態字型只會安裝到 LINE 專用 prefix，採 SIL Open Font License，見 [OFL.txt](../assets/fonts/OFL.txt)。這是 Google Fonts 下載的固定快照，不會自動取得最新版。Emoji 為單色，實際顯示取決於 Wine 和 LINE。工具不會為 Emoji 加入額外字型替代或 FontLink 設定。
+
+原有字型設定還包括發行版提供的 Noto Sans／Thai、Winetricks CJK 備援、RGB 次像素平滑（gamma 1400），以及缺少 Windows 介面字型時的備援映射。可用 `line-linux repair --fonts` 重新套用設定。
+
+## 專案範圍與安全性
+
+本專案不提供 LINE 的 Linux 原生移植，不修改 LINE 執行檔或其 DLL，也不在系統全域修改 Wine DLL。無法保證 Wine 不支援的通話、視訊或通知功能持續正常。
+
+只有專用 prefix 中的 Wine DLL 會被簽署。私鑰在本機產生、權限為 `0600`，並儲存在 `~/.local/share/line-linux-helper/signing/`；工具不會上傳私鑰或憑證。憑證雖使用 Windows 風格的相容性中繼資料，仍是自簽憑證，僅用於繞過目前 LINE 在 Wine prefix 中的系統 DLL 簽章檢查。完整威脅模型見 [SECURITY.md](../SECURITY.md)。
+
+## 疑難排解與開發
+
+執行 `line-linux doctor` 進行診斷。若更新 Wine 後再次出現 `NO_SIGNATURE`，執行 `line-linux repair`；若要重新從官方 CDN 下載 LINE，執行 `line-linux update`。其他資訊見 [troubleshooting.md](troubleshooting.md)。
+
+本機檢查：
+
+```bash
+tests/smoke.sh
+shellcheck install.sh uninstall.sh bin/line-linux lib/*.sh tests/*.sh
+```
+
+ShellCheck 為選用工具。CI 禁止封裝 Windows／LINE 執行檔。
+
+## 商標與授權
+
+LINE 及相關名稱、標誌和商標屬於各自權利人，本專案使用名稱僅為說明相容性，不代表關聯。
+
+本專案程式碼採 [MIT License](../LICENSE)，不適用於 LINE、Wine、Kron4ek Wine-Builds、Winetricks 或執行期間下載的軟體。隨附 Noto Emoji 字型使用其自身授權。

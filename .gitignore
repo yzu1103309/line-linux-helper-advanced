@@ -4,6 +4,7 @@
 *.crt
 *.p12
 *.pfx
+_*
 
 # Never commit Windows/LINE/runtime binaries
 *.exe

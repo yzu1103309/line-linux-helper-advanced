@@ -2,14 +2,9 @@
 
 install_desktop_entry() {
   local icon="$ICON_HOME/line-linux-helper.png"
-  local icon_source=''
-  icon_source=$(find "$PREFIX/drive_c/users" -type f \
-    -path '*/AppData/Local/LINE/bin/current/assets/Square310x310Logo.scale-100.png' -print -quit 2>/dev/null || true)
-
+  local icon_source="$ROOT_DIR/assets/line-linux-helper.png"
   run mkdir -p "$DESKTOP_HOME" "$ICON_HOME"
-  if [[ -n "$icon_source" ]]; then
-    run cp -f "$icon_source" "$icon"
-  fi
+  run cp -f "$icon_source" "$icon"
 
   local desktop="$DESKTOP_HOME/line-linux-helper.desktop"
   if [[ ${DRY_RUN:-0} == 1 ]]; then
@@ -23,12 +18,12 @@ Type=Application
 Name=LINE
 GenericName=Instant Messenger
 Comment=LINE Desktop via line-linux-helper
-Exec=$BIN_HOME/line-linux launch
+Exec=env SteamAppId=line_linux "$BIN_HOME/line-linux" launch
 Icon=${icon_source:+$icon}
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 StartupNotify=true
-StartupWMClass=LINE
+StartupWMClass=steam_app_line_linux
 X-GNOME-UsesNotifications=true
 DESKTOP
   if [[ -z "$icon_source" ]]; then

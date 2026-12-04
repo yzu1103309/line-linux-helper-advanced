@@ -4,7 +4,7 @@ apply_font_profile() {
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   wine_env
 
-  log "Applying LINE font rendering profile (Noto fallback + RGB smoothing + 96 DPI)"
+  log "Applying LINE font rendering profile (Noto fallback + RGB smoothing)"
 
   # Source Han Sans/Unifont provide reliable CJK fallback inside the prefix.
   # Avoid rerunning the relatively slow Winetricks font registration on every repair.
@@ -19,7 +19,7 @@ apply_font_profile() {
   fi
 
   if [[ ${DRY_RUN:-0} == 1 ]]; then
-    info "Would configure RGB font smoothing, 96 DPI and Wine font replacements"
+    info "Would configure RGB font smoothing, default DPI and Wine font replacements"
     return 0
   fi
 
@@ -46,8 +46,10 @@ apply_font_profile() {
     /t REG_DWORD /d 1400 /f >/dev/null
   "$wine" reg add 'HKCU\Control Panel\Desktop' /v FontSmoothingOrientation \
     /t REG_DWORD /d 1 /f >/dev/null
-  "$wine" reg add 'HKCU\Control Panel\Desktop' /v LogPixels \
-    /t REG_DWORD /d 96 /f >/dev/null
+  if ! "$wine" reg query 'HKCU\Control Panel\Desktop' /v LogPixels >/dev/null 2>&1; then
+    "$wine" reg add 'HKCU\Control Panel\Desktop' /v LogPixels \
+      /t REG_DWORD /d 120 /f >/dev/null
+  fi
 
   # Wine-specific replacements apply only when the requested Windows family is
   # missing. We do not copy or redistribute font files; Wine resolves these
@@ -82,5 +84,5 @@ font_profile_status() {
   gamma=$(WINEPREFIX="$PREFIX" "$wine" reg query 'HKCU\Control Panel\Desktop' /v FontSmoothingGamma 2>/dev/null | awk '/FontSmoothingGamma/{print $NF}' | tr -d '\r' | tail -1)
   dpi=$(WINEPREFIX="$PREFIX" "$wine" reg query 'HKCU\Control Panel\Desktop' /v LogPixels 2>/dev/null | awk '/LogPixels/{print $NF}' | tr -d '\r' | tail -1)
 
-  [[ "$type" == 0x2 && "$gamma" == 0x578 && "$dpi" == 0x60 ]]
+  [[ "$type" == 0x2 && "$gamma" == 0x578 && "$dpi" =~ ^0x[0-9a-fA-F]+$ ]]
 }

@@ -34,26 +34,27 @@ install_dependencies() {
 
   case "$DISTRO_FAMILY" in
     arch)
-      run as_root pacman -S --needed --noconfirm curl ca-certificates tar xz openssl winetricks git cmake make gcc pkgconf fontconfig zlib
-      if ! run as_root pacman -S --needed --noconfirm noto-fonts ttf-liberation; then
+      run as_root pacman -S --needed --noconfirm curl ca-certificates tar xz openssl winetricks git cmake make gcc pkgconf fontconfig zlib libxcb lib32-glibc lib32-freetype2 lib32-fontconfig
+      if ! run as_root pacman -S --needed --noconfirm noto-fonts noto-fonts-cjk ttf-liberation; then
         warn "Could not install noto-fonts automatically; Thai/UI fallback may look worse."
       fi
       ;;
     debian)
+      run as_root dpkg --add-architecture i386
       run as_root apt-get update
-      run as_root apt-get install -y curl ca-certificates tar xz-utils openssl winetricks git cmake build-essential pkg-config libssl-dev zlib1g-dev fontconfig
-      if ! run as_root apt-get install -y fonts-noto-core fonts-liberation2; then
+      run as_root apt-get install -y curl ca-certificates tar xz-utils openssl winetricks git cmake build-essential pkg-config libssl-dev zlib1g-dev fontconfig libxcb1-dev libc6:i386 libfreetype6:i386 libfontconfig1:i386
+      if ! run as_root apt-get install -y fonts-noto-core fonts-noto-cjk fonts-liberation2; then
         warn "Could not install fonts-noto-core automatically; Thai/UI fallback may look worse."
       fi
       ;;
     fedora)
-      run as_root dnf install -y curl ca-certificates tar xz openssl winetricks git cmake gcc make pkgconf-pkg-config openssl-devel zlib-devel fontconfig
-      if ! run as_root dnf install -y google-noto-sans-fonts google-noto-sans-thai-fonts liberation-sans-fonts; then
+      run as_root dnf install -y curl ca-certificates tar xz openssl winetricks git cmake gcc make pkgconf-pkg-config openssl-devel zlib-devel fontconfig libxcb-devel glibc.i686 freetype.i686 fontconfig.i686
+      if ! run as_root dnf install -y google-noto-sans-fonts google-noto-sans-cjk-fonts google-noto-sans-thai-fonts liberation-sans-fonts; then
         warn "Could not install Noto Sans/Thai automatically; Thai/UI fallback may look worse."
       fi
       ;;
     opensuse)
-      run as_root zypper --non-interactive install curl ca-certificates tar xz openssl winetricks git cmake gcc make pkg-config libopenssl-devel zlib-devel fontconfig
+      run as_root zypper --non-interactive install curl ca-certificates tar xz openssl winetricks git cmake gcc make pkg-config libopenssl-devel zlib-devel fontconfig libxcb-devel glibc-32bit libfreetype6-32bit libfontconfig1-32bit
       if ! run as_root zypper --non-interactive install google-noto-fonts liberation-fonts; then
         warn "Could not install google-noto-fonts automatically; install a Noto Sans + Thai package manually if available."
       fi

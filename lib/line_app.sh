@@ -72,6 +72,7 @@ install_line() {
 }
 
 launch_line() {
+  export SteamAppId=line_linux
   RUNNER_BIN="$RUNNERS_HOME/$RUNNER_NAME/bin"
   [[ -x "$RUNNER_BIN/wine" ]] || die "Wine runner is missing. Run: line-linux repair"
   [[ -f "$PREFIX/system.reg" ]] || die "LINE prefix is missing. Run: line-linux install"
